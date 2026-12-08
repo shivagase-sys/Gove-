@@ -1,0 +1,200 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile, language preference, 18+ confirmation, beauty filter selection, and Milap Coins wallet balances.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the user." },
+        "displayName": { "type": "string", "description": "Display nickname shown in rooms." },
+        "bio": { "type": "string", "description": "Short optional user bio." },
+        "photoUrl": { "type": "string", "description": "Optional profile avatar URL." },
+        "preferredLanguage": {
+          "type": "string",
+          "enum": ["en", "hi", "hinglish", "ta", "mr", "es"],
+          "description": "Preferred UI and translation language code."
+        },
+        "ageConfirmed18Plus": { "type": "boolean", "description": "Whether user confirmed 18+ age requirement." },
+        "safetyPledgeClaimed": { "type": "boolean", "description": "Whether one-time safety pledge coin bonus was claimed." },
+        "coinBalance": { "type": "integer", "description": "Current Milap Coins balance." },
+        "totalEarned": { "type": "integer", "description": "Cumulative coins earned or purchased." },
+        "totalSpent": { "type": "integer", "description": "Cumulative coins spent on virtual gifts." },
+        "giftsSentCount": { "type": "integer", "description": "Total virtual gifts sent." },
+        "giftsReceivedCount": { "type": "integer", "description": "Total virtual gifts received." },
+        "dailyStreak": { "type": "integer", "description": "Consecutive daily check-in count." },
+        "lastDailyClaimAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last daily coin claim." },
+        "selectedFilter": {
+          "type": "string",
+          "enum": ["NATURAL", "GLOW", "SUNSET", "NEON", "NOIR", "ROSE"],
+          "description": "Active live camera beauty filter."
+        },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp createdAt." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp updatedAt." }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "preferredLanguage",
+        "ageConfirmed18Plus",
+        "safetyPledgeClaimed",
+        "coinBalance",
+        "totalEarned",
+        "totalSpent",
+        "giftsSentCount",
+        "giftsReceivedCount",
+        "dailyStreak",
+        "selectedFilter",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CoinTransaction": {
+      "title": "CoinTransaction",
+      "description": "Immutable ledger entry for earned, purchased, or spent Milap Coins.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "txType": {
+          "type": "string",
+          "enum": ["WELCOME", "DAILY_BONUS", "SAFETY_PLEDGE", "EARN_TASK", "PURCHASE_DEMO", "GIFT_SENT"],
+          "description": "Transaction category."
+        },
+        "direction": {
+          "type": "string",
+          "enum": ["CREDIT", "DEBIT"],
+          "description": "Whether coins were added or deducted."
+        },
+        "coins": { "type": "integer", "description": "Positive coin count for this transaction." },
+        "title": { "type": "string", "description": "Human-readable transaction label." },
+        "giftId": { "type": "string", "description": "Optional virtual gift ID." },
+        "roomId": { "type": "string", "description": "Optional live video room ID." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp createdAt." }
+      },
+      "required": ["userId", "txType", "direction", "coins", "title", "createdAt"]
+    },
+    "BlockedUser": {
+      "title": "BlockedUser",
+      "description": "User-scoped block list entry to prevent future random matches.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID." },
+        "blockedUserId": { "type": "string", "description": "Blocked user identifier." },
+        "blockedName": { "type": "string", "description": "Display name at time of block." },
+        "reason": { "type": "string", "description": "Reason for blocking." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp createdAt." }
+      },
+      "required": ["userId", "blockedUserId", "blockedName", "reason", "createdAt"]
+    },
+    "SafetyReport": {
+      "title": "SafetyReport",
+      "description": "18+ safety moderation report submitted by a user.",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string", "description": "UID of reporting user." },
+        "reportedUserId": { "type": "string", "description": "Identifier of reported participant." },
+        "roomId": { "type": "string", "description": "Optional match room ID." },
+        "reason": { "type": "string", "description": "Violation category." },
+        "details": { "type": "string", "description": "Additional report details." },
+        "aiSeverity": {
+          "type": "string",
+          "enum": ["LOW", "MEDIUM", "HIGH", "PENDING"],
+          "description": "24/7 AI moderation triage severity."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["SUBMITTED", "ACTION_TAKEN"],
+          "description": "Current moderation report status."
+        },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp createdAt." }
+      },
+      "required": ["reporterId", "reportedUserId", "reason", "details", "aiSeverity", "status", "createdAt"]
+    },
+    "MatchRoom": {
+      "title": "MatchRoom",
+      "description": "Live video or voice chat session created via one-tap random match or AI host lounge.",
+      "type": "object",
+      "properties": {
+        "hostUid": { "type": "string", "description": "Creator UID." },
+        "hostName": { "type": "string", "description": "Creator nickname." },
+        "hostLanguage": { "type": "string", "description": "Host preferred language code." },
+        "guestUid": { "type": "string", "description": "Joined participant UID." },
+        "guestName": { "type": "string", "description": "Joined participant nickname." },
+        "memberUids": { "type": "array", "description": "Bounded list (max 2) of room member UIDs." },
+        "status": {
+          "type": "string",
+          "enum": ["waiting", "active", "ended"],
+          "description": "Current room lifecycle state."
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["RANDOM_MATCH", "AI_LOUNGE"],
+          "description": "Matchmaking or AI Host lounge mode."
+        },
+        "totalGiftsCoins": { "type": "integer", "description": "Total gift coins sent inside this room." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp createdAt." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp updatedAt." }
+      },
+      "required": ["hostUid", "hostName", "hostLanguage", "memberUids", "status", "mode", "totalGiftsCoins", "createdAt", "updatedAt"]
+    },
+    "RoomMessage": {
+      "title": "RoomMessage",
+      "description": "Chat message, virtual gift event, or sticker sent inside a live room.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string", "description": "Parent match room ID." },
+        "authorUid": { "type": "string", "description": "Authenticated writer UID." },
+        "senderRole": {
+          "type": "string",
+          "enum": ["USER", "AI_HOST", "SYSTEM_GIFT"],
+          "description": "Display role of message."
+        },
+        "senderName": { "type": "string", "description": "Sender display name." },
+        "memberUids": { "type": "array", "description": "Denormalized member UIDs from parent room." },
+        "messageType": {
+          "type": "string",
+          "enum": ["TEXT", "GIFT", "STICKER", "VOICE_NOTE"],
+          "description": "Type of chat payload."
+        },
+        "text": { "type": "string", "description": "Message body or gift/sticker caption." },
+        "translatedText": { "type": "string", "description": "Optional Gemini translation." },
+        "giftId": { "type": "string", "description": "Optional gift identifier." },
+        "giftName": { "type": "string", "description": "Optional gift display name." },
+        "giftCoins": { "type": "integer", "description": "Optional gift coin value." },
+        "stickerId": { "type": "string", "description": "Optional sticker identifier." },
+        "moderationStatus": {
+          "type": "string",
+          "enum": ["CLEAN", "FLAGGED"],
+          "description": "24/7 safety check status."
+        },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp createdAt." }
+      },
+      "required": ["roomId", "authorUid", "senderRole", "senderName", "memberUids", "messageType", "text", "moderationStatus", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile, preferences, and Milap Coins wallet."
+    },
+    "/users/{userId}/transactions/{txId}": {
+      "schema": { "$ref": "#/entities/CoinTransaction" },
+      "description": "User coin earn, purchase, and gift transaction history."
+    },
+    "/users/{userId}/blocked_users/{blockedUid}": {
+      "schema": { "$ref": "#/entities/BlockedUser" },
+      "description": "User's blocked participants list."
+    },
+    "/safety_reports/{reportId}": {
+      "schema": { "$ref": "#/entities/SafetyReport" },
+      "description": "Safety reports filed by authenticated users."
+    },
+    "/match_rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/MatchRoom" },
+      "description": "Live video/voice match rooms and queue state."
+    },
+    "/match_rooms/{roomId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/RoomMessage" },
+      "description": "Real-time text chat, virtual gifts, and stickers in a room."
+    }
+  }
+}

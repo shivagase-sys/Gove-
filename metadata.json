@@ -1,0 +1,6 @@
+{
+  "name": "Milap Live",
+  "description": "Live HD video chat, one-tap random match, voice & text chat, virtual gifts, beauty filters, multi-language support, and 18+ safety moderation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
